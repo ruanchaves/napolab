@@ -84,7 +84,33 @@ output_df = convert_to_completions_format(input_df)
 output_df.reset_index().to_csv("test.csv", index=False)
 ```
 
+## 📚 Research Using and Citing Napolab
+
+### Papers and Projects Using Napolab
+
+- [TeenyTinyLlama: open-source tiny language models trained in Brazilian Portuguese](https://arxiv.org/abs/2401.16640): models fine-tuned on the FaQUAD-NLI and HateBR datasets from Napolab.
+
+- [Open Portuguese LLM Leaderboard](https://huggingface.co/spaces/eduagarcia/open_pt_llm_leaderboard): includes datasets from Napolab among its evaluation tasks.
+
+### Papers Citing Napolab
+
+- [Rankings gerais não predizem confiabilidade acadêmica: uma bateria de testes para avaliação de LLMs na área de Artes no Brasil (Texto Livre, 2026)](https://github.com/leolca/textolivre/blob/master/issues/2026/v19/68427/article.pdf)
+
+- [MTEB-BR: A Text Embedding Benchmark for Brazilian Portuguese (arXiv, 2026)](https://arxiv.org/abs/2607.04581)
+
 ## Citation
+
+If you would like to cite the benchmark, you can reference this repository:
+
+```
+@misc{chaves2023napolab,
+  title={Napolab: Natural Portuguese Language Benchmark},
+  author={Chaves Rodrigues, Ruan},
+  year={2023},
+  howpublished={GitHub},
+  url={https://github.com/ruanchaves/napolab}
+}
+```
 
 If you would like to cite our work or models, please reference the Master's thesis [Lessons Learned from the Evaluation of Portuguese Language Models](https://www.um.edu.mt/library/oar/handle/123456789/120557).
 
