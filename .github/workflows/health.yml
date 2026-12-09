@@ -1,0 +1,74 @@
+name: Health check
+
+# Checks every Monday that napolab still installs and loads its datasets with
+# the newest version of the datasets library, and runs the same checks on pull
+# requests.
+
+on:
+  schedule:
+    - cron: "41 7 * * 1"
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests and dataset loading, Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+          pip freeze > installed.txt
+      - name: Run the tests
+        run: pytest -q tests/test.py
+      - name: Load one Napolab dataset and one translation
+        run: |
+          python - <<'PY'
+          from napolab import DatasetLoader
+
+          loader = DatasetLoader()
+          for name, language in [("hatebr", "portuguese"), ("faquad-nli", "english")]:
+              ds = loader.load(name, language=language)
+              print(name, language, {split: len(ds[split]) for split in ds})
+              assert all(len(ds[split]) > 0 for split in ds), (name, language)
+          PY
+      - name: Keep the installed versions
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: installed-python-${{ matrix.python }}
+          path: installed.txt
+
+  released:
+    name: The release on PyPI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install napolab from PyPI and load the benchmark
+        run: |
+          python -m pip install --upgrade pip
+          pip install napolab
+          pip freeze | grep -i -E "^(napolab|datasets|huggingface)"
+          python - <<'PY'
+          from napolab import load_napolab_benchmark
+
+          bench = load_napolab_benchmark(include_translations=False)
+          print({name: list(ds) for name, ds in bench["datasets"].items()})
+          assert bench["datasets"], "no dataset loaded"
+          PY
